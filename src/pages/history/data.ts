@@ -2,8 +2,8 @@
 export const scholars = [
   { id: 'hakuseki', era: '明治以前', name: '新井白石', period: '1657-1725', theory: ['畿内説', '九州説'], detail: '『古史通或問』で合理的な文献研究を開始。当初は畿内説だったが、後に九州説（筑後国山門郡）に転じた。「やまたいこく」という読みを広めた。', relations: [] as string[] },
   { id: 'norinaga', era: '明治以前', name: '本居宣長', period: '1730-1801', theory: ['九州説'], detail: '国学の立場から、卑弥呼は神功皇后の名を騙った九州の女酋長とする「偽僭説」を提唱。天皇が朝貢するはずがないという思想が背景にある。', relations: [] as string[] },
-  { id: 'naito', era: '明治期', name: '内藤湖南', period: '1866-1934', theory: ['畿内説'], detail: '京都帝大教授。「卑弥呼考」で近代的な畿内説を確立。『魏志倭人伝』の方位「南」は「東」の誤りであると主張した。', relations: [] as string[] },
-  { id: 'shiratori', era: '明治期', name: '白鳥庫吉', period: '1865-1942', theory: ['九州説'], detail: '東京帝大教授。「倭女王卑弥呼考」で近代的な九州説を確立。里程記事を重視し、邪馬台国は九州内に収まるとした。', relations: ['hakuseki', 'norinaga'] },
+  { id: 'naito', era: '明治期', name: '内藤湖南', period: '1866-1934', theory: ['畿内説'], detail: '京都帝大教授。「卑弥呼考」で近代的な畿内説を確立。『魏志倭人伝』の方位「南」は「東」の誤りであると主張した。新井白石の文献研究を継承し、近代的な畿内説を確立した。', relations: ['hakuseki'] },
+  { id: 'shiratori', era: '明治期', name: '白鳥庫吉', period: '1865-1942', theory: ['九州説'], detail: '東京帝大教授。「倭女王卑弥呼考」で近代的な九州説を確立。里程記事を重視し、邪馬台国は九州内に収まるとした。', relations: ['norinaga'] },
   { id: 'kasai', era: '大正〜昭和戦前', name: '笠井新也', period: '1884-1969', theory: ['畿内説'], detail: '考古学的見地から箸墓古墳を卑弥呼の墓（倭迹迹日百襲姫命）とする説を提唱。後の考古学的畿内説の基礎を築いた。', relations: ['naito'] },
   { id: 'kobayashi', era: '1945年以降', name: '小林行雄', period: '1911-1989', theory: ['畿内説'], detail: '三角縁神獣鏡を魏からの舶載鏡とし、その分布を大和政権の勢力範囲と結びつけ、畿内説の考古学的支柱を築いた。', relations: ['kasai'] },
   { id: 'mori', era: '1945年以降', name: '森浩一', period: '1928-2019', theory: ['その他/批判的視点'], detail: '三角縁神獣鏡が中国で出土しないことから、日本国内で製作されたとする「国産鏡説」を提唱し、小林説を批判した。', relations: ['kobayashi'] },
