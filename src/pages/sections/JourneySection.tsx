@@ -433,6 +433,18 @@ const JourneySection: React.FC = () => {
           )}
         </div>
       </div>
+
+      <div className="mt-6 flex justify-center">
+        <a
+          href="https://www.yoshinogari.jp/ym/topics/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-stone-100 text-[#8A6F60] font-medium shadow-sm hover:bg-stone-200 transition"
+        >
+          魏志倭人伝を読む : 弥生ミュージアム様ページリンク
+          <span className="text-sm" aria-hidden>→</span>
+        </a>
+      </div>
     </div>
   );
 };
