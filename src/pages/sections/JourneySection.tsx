@@ -1,37 +1,106 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GoogleMap, LoadScript } from '@react-google-maps/api';
 
-const routeData = {
-  type: 'FeatureCollection',
-  features: [
-    { type: 'Feature', properties: { name: '帯方郡', description: '行程の出発点。現在の北朝鮮・ソウル付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [126.57, 37.97] } },
-    { type: 'Feature', properties: { name: '狗邪韓国', description: '朝鮮半島南部、現在の釜山付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.04, 35.18] } },
-    { type: 'Feature', properties: { name: '対馬国', description: '対馬。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.35, 34.40] } },
-    { type: 'Feature', properties: { name: '壱岐国', description: '壱岐島。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.70, 33.78] } },
-    { type: 'Feature', properties: { name: '末盧国', description: '九州北部、現在の佐賀県唐津市付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.97, 33.45] } },
-    { type: 'Feature', properties: { name: '伊都国', description: '九州北部、現在の福岡県糸島市付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
-    { type: 'Feature', properties: { name: '奴国', description: '九州北部、現在の福岡市博多区付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.40, 33.59] } },
-    { type: 'Feature', properties: { name: '不弥国', description: '九州北部、現在の福岡県春日市付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.47, 33.53] } },
-    { type: 'Feature', properties: { name: '投馬国(九州説)', description: '九州説での投馬国。福岡県大宰府付近。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [130.53, 33.52] } },
-    { type: 'Feature', properties: { name: '投馬国(畿内説)', description: '畿内説での投馬国。岡山県付近。', type: 'point', theory: 'Kinai' }, geometry: { type: 'Point', coordinates: [133.92, 34.66] } },
-    { type: 'Feature', properties: { name: '邪馬台国(九州説)', description: '九州説での邪馬台国。福岡県朝倉市付近。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [130.70, 33.30] } },
-    { type: 'Feature', properties: { name: '邪馬台国(畿内説)', description: '畿内説での邪馬台国。奈良県桜井市付近。', type: 'point', theory: 'Kinai' }, geometry: { type: 'Point', coordinates: [135.84, 34.53] } },
-    { type: 'Feature', properties: { name: '国(畿内説)', description: '良県桜井市付近。', type: 'point', theory: 'Kinai' }, geometry: { type: 'Point', coordinates: [135.90, 34.70] } },
-    { type: 'Feature', properties: { name: '共通ルート', type: 'line', theory: 'Common' }, geometry: { type: 'LineString', coordinates: [[126.57, 37.97], [129.04, 35.18], [129.35, 34.40], [129.70, 33.78], [129.97, 33.45], [130.22, 33.55], [130.40, 33.59], [130.47, 33.53]] } },
-    { type: 'Feature', properties: { name: '九州説ルート', type: 'line', theory: 'Kyushu' }, geometry: { type: 'LineString', coordinates: [[130.47, 33.53], [130.53, 33.52], [130.70, 33.30]] } },
-    { type: 'Feature', properties: { name: '畿内説ルート', type: 'line', theory: 'Kinai' }, geometry: { type: 'LineString', coordinates: [[130.47, 33.53], [133.92, 34.66], [135.84, 34.53]] } },
-  ],
+type MergedPoint = {
+  auther_name: string;
+  article_url: string;
+  article_title: string;
+  summary: string;
+  theory: string;
+  features: Array<{
+    type: string;
+    properties: { name: string; description?: string; type?: string; theory?: string };
+    geometry: { type: string; coordinates: [number, number] };
+  }>;
 };
+
+const merged_points: MergedPoint[] = [
+  {
+    'auther_name': 'Naito Konan',
+    'article_url': 'https://ja.wikipedia.org/wiki/内藤湖南',
+    'article_title': '畿内説の提唱',
+    'summary': '東洋史学者・内藤湖南による畿内説。邪馬台国を大和（奈良県）に比定し、投馬国を山陽道の要衝（備後・岡山付近）とする説です。',
+    'theory': 'Kinai',
+    features: [
+      { type: 'Feature', properties: { name: '帯方郡', description: '行程の出発点。現在の北朝鮮・ソウル付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [126.57, 37.97] } },
+      { type: 'Feature', properties: { name: '狗邪韓国', description: '朝鮮半島南部、現在の釜山付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.04, 35.18] } },
+      { type: 'Feature', properties: { name: '対馬国', description: '対馬。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.35, 34.40] } },
+      { type: 'Feature', properties: { name: '壱岐国', description: '壱岐島。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.70, 33.78] } },
+      { type: 'Feature', properties: { name: '末盧国', description: '九州北部、現在の佐賀県唐津市付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.97, 33.45] } },
+      { type: 'Feature', properties: { name: '伊都国', description: '九州北部、現在の福岡県糸島市付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
+      { type: 'Feature', properties: { name: '奴国', description: '九州北部、現在の福岡市博多区付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.40, 33.59] } },
+      { type: 'Feature', properties: { name: '不弥国', description: '九州北部、現在の福岡県春日市付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.47, 33.53] } },
+      { type: 'Feature', properties: { name: '投馬国', description: '畿内説での投馬国。岡山県（備後・吉備）付近。', type: 'point', theory: 'Kinai' }, geometry: { type: 'Point', coordinates: [133.92, 34.66] } },
+      { type: 'Feature', properties: { name: '邪馬台国', description: '畿内説の代表的拠点。奈良県桜井市（纒向遺跡付近）。', type: 'point', theory: 'Kinai' }, geometry: { type: 'Point', coordinates: [135.84, 34.53] } },
+    ]
+  },
+  {
+    'auther_name': 'Shiratori Kurakichi',
+    'article_url': 'https://ja.wikipedia.org/wiki/白鳥庫吉',
+    'article_title': '九州説の体系化',
+    'summary': '東洋史学者・白鳥庫吉による九州説。邪馬台国を筑後（福岡県南部）の山門郡とし、投馬国を日向や大分方面に比定しました。',
+    'theory': 'Kyushu',
+    features: [
+      { type: 'Feature', properties: { name: '帯方郡', description: '行程の出発点。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [126.57, 37.97] } },
+      { type: 'Feature', properties: { name: '狗邪韓国', description: '朝鮮半島南部。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.04, 35.18] } },
+      { type: 'Feature', properties: { name: '対馬国', description: '対馬。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.35, 34.40] } },
+      { type: 'Feature', properties: { name: '壱岐国', description: '壱岐島。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.70, 33.78] } },
+      { type: 'Feature', properties: { name: '末盧国', description: '佐賀県唐津市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.97, 33.45] } },
+      { type: 'Feature', properties: { name: '伊都国', description: '福岡県糸島市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
+      { type: 'Feature', properties: { name: '奴国', description: '福岡市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.40, 33.59] } },
+      { type: 'Feature', properties: { name: '不弥国', description: '福岡県。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.47, 33.53] } },
+      { type: 'Feature', properties: { name: '投馬国', description: '九州説における投馬国。大分県（西都）付近。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [131.60, 33.23] } },
+      { type: 'Feature', properties: { name: '邪馬台国', description: '九州説。福岡県山門郡（現在の瀬高町・柳川付近）。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [130.50, 33.10] } },
+    ]
+  },
+  {
+    'auther_name': 'Enoki Kazuo',
+    'article_url': 'https://ja.wikipedia.org/wiki/榎一雄',
+    'article_title': '放射説の提唱',
+    'summary': '榎一雄による「放射説」。伊都国を基点として各国へ放射状に移動したと解釈し、邪馬台国を筑後平野に比定しました。',
+    'theory': 'Kyushu',
+    features: [
+      { type: 'Feature', properties: { name: '帯方郡', description: '行程の出発点。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [126.57, 37.97] } },
+      { type: 'Feature', properties: { name: '狗邪韓国', description: '朝鮮半島南部。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.04, 35.18] } },
+      { type: 'Feature', properties: { name: '対馬国', description: '対馬。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.35, 34.40] } },
+      { type: 'Feature', properties: { name: '壱岐国', description: '壱岐島。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.70, 33.78] } },
+      { type: 'Feature', properties: { name: '末盧国', description: '佐賀県唐津市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.97, 33.45] } },
+      { type: 'Feature', properties: { name: '伊都国', description: '福岡県糸島市。放射説の基点。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
+      { type: 'Feature', properties: { name: '奴国', description: '福岡市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.40, 33.59] } },
+      { type: 'Feature', properties: { name: '不弥国', description: '福岡県。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.47, 33.53] } },
+      { type: 'Feature', properties: { name: '投馬国', description: '伊都国から南へ。福岡県八女付近。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [130.56, 33.21] } },
+      { type: 'Feature', properties: { name: '邪馬台国', description: '伊都国から南へ。福岡県みやま市（筑後山門）付近。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [130.48, 33.15] } },
+    ]
+  },
+  {
+    'auther_name': 'Furuta Takehiko',
+    'article_url': 'https://ja.wikipedia.org/wiki/古田武彦',
+    'article_title': '「邪馬壱国」九州王朝説',
+    'summary': '古田武彦による説。文献批判に基づき「邪馬壱国」と呼び、筑前（福岡県北部）を王朝の拠点と見なしました。',
+    'theory': 'Kyushu',
+    features: [
+      { type: 'Feature', properties: { name: '帯方郡', description: '行程の出発点。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [126.57, 37.97] } },
+      { type: 'Feature', properties: { name: '狗邪韓国', description: '朝鮮半島南部。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.04, 35.18] } },
+      { type: 'Feature', properties: { name: '対馬国', description: '対馬。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.35, 34.40] } },
+      { type: 'Feature', properties: { name: '壱岐国', description: '壱岐島。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.70, 33.78] } },
+      { type: 'Feature', properties: { name: '末盧国', description: '佐賀県唐津市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.97, 33.45] } },
+      { type: 'Feature', properties: { name: '伊都国', description: '福岡県糸島市。軍事・外交の要衝。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
+      { type: 'Feature', properties: { name: '奴国', description: '福岡市博多。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.40, 33.59] } },
+      { type: 'Feature', properties: { name: '不弥国', description: '福岡県宇美・穂波付近。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.60, 33.60] } },
+      { type: 'Feature', properties: { name: '投馬国', description: '福岡県宗像・香椎付近。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [130.43, 33.65] } },
+      { type: 'Feature', properties: { name: '邪馬台国', description: '博多湾岸、現在の福岡市博多区・中央区付近を中枢とする説。', type: 'point', theory: 'Kyushu' }, geometry: { type: 'Point', coordinates: [130.41, 33.58] } },
+    ]
+  }
+];
 
 const mapContainerStyle = {
   width: '100%',
   height: '60vh',
   maxHeight: '500px',
-  margin: '0 auto' as const,
+  margin: 0,
 };
 const center = { lat: 34.5, lng: 133.5 };
 
-/** マーカー位置の上にラベルを表示（アイコンと重ならないよう十分な余白） */
 function createLabelOverlay(position: google.maps.LatLngLiteral, text: string, color: string) {
   class LabelOverlay extends google.maps.OverlayView {
     private div: HTMLDivElement | null = null;
@@ -62,7 +131,7 @@ function createLabelOverlay(position: google.maps.LatLngLiteral, text: string, c
       const point = projection.fromLatLngToDivPixel(new google.maps.LatLng(this.pos.lat, this.pos.lng));
       if (!point) return;
       this.div.style.left = point.x + 'px';
-      this.div.style.top = (point.y - 28) + 'px'; // アイコンと重ならないよう上に十分オフセット
+      this.div.style.top = (point.y - 28) + 'px';
     }
     onRemove() {
       if (this.div?.parentNode) this.div.parentNode.removeChild(this.div);
@@ -72,98 +141,57 @@ function createLabelOverlay(position: google.maps.LatLngLiteral, text: string, c
   return new LabelOverlay(position, text, color);
 }
 
+const toLatLng = (coords: [number, number]) => ({ lat: coords[1], lng: coords[0] });
+
 const JourneySection: React.FC = () => {
   const [theory, setTheory] = useState<'Kyushu' | 'Kinai'>('Kyushu');
+  const [scholarIndex, setScholarIndex] = useState(0);
   const [selected, setSelected] = useState<any>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const mapRef = useRef<google.maps.Map | null>(null);
-  const commonPolylineRef = useRef<google.maps.Polyline | null>(null);
-  const theoryPolylineRef = useRef<google.maps.Polyline | null>(null);
+  const routePolylineRef = useRef<google.maps.Polyline | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
   const labelOverlaysRef = useRef<google.maps.OverlayView[]>([]);
   const infoWindowRef = useRef<google.maps.InfoWindow | null>(null);
-  const theoryRef = useRef(theory);
-  theoryRef.current = theory;
 
-  // 開発時のみ: リロードで新しいコードが読まれているか確認用（コンソールに表示）
-  useEffect(() => {
-    if (import.meta.env.DEV) {
-      console.log('[行程の謎] 表示時刻:', new Date().toLocaleTimeString('ja-JP'));
-    }
-  }, []);
-
-  const commonLine = routeData.features.find((f: any) => f.properties.theory === 'Common' && f.properties.type === 'line');
-  const theoryLine = routeData.features.find((f: any) => f.properties.theory === theory && f.properties.type === 'line');
-
-  const theoryOrder = theory === 'Kyushu'
-    ? ['帯方郡', '狗邪韓国', '対馬国', '壱岐国', '末盧国', '伊都国', '奴国', '不弥国', '投馬国(九州説)', '邪馬台国(九州説)']
-    : ['帯方郡', '狗邪韓国', '対馬国', '壱岐国', '末盧国', '伊都国', '奴国', '不弥国', '投馬国(畿内説)', '邪馬台国(畿内説)'];
-  const allPoints = [
-    ...theoryOrder.map((name: string) => routeData.features.find((f: any) => f.geometry.type === 'Point' && f.properties.name === name)),
-  ].filter(Boolean);
-
-  const toLatLng = (coords: [number, number]) => ({ lat: coords[1], lng: coords[0] });
-  const commonPath = commonLine ? (commonLine.geometry.coordinates as [number, number][]).map(toLatLng) : [];
-  const theoryPath = theoryLine ? (theoryLine.geometry.coordinates as [number, number][]).map(toLatLng) : [];
-
-  const drawPolylines = useCallback((map: google.maps.Map) => {
-    if (typeof google === 'undefined') return;
-    if (commonPolylineRef.current) {
-      commonPolylineRef.current.setMap(null);
-      commonPolylineRef.current = null;
-    }
-    if (theoryPolylineRef.current) {
-      theoryPolylineRef.current.setMap(null);
-      theoryPolylineRef.current = null;
-    }
-    if (commonPath.length > 1) {
-      commonPolylineRef.current = new google.maps.Polyline({
-        path: commonPath,
-        strokeColor: '#666',
-        strokeOpacity: 1,
-        strokeWeight: 4,
-        geodesic: true,
-        map,
-        zIndex: 1,
-      });
-    }
-    if (theoryPath.length > 1) {
-      theoryPolylineRef.current = new google.maps.Polyline({
-        path: theoryPath,
-        strokeColor: theory === 'Kyushu' ? '#d95f06' : '#1b9e77',
-        strokeOpacity: 1,
-        strokeWeight: 5,
-        geodesic: true,
-        map,
-        zIndex: 2,
-      });
-    }
-  }, [commonPath, theoryPath, theory]);
+  const theoryNorm = (t: string) => (t === 'kinai' ? 'Kinai' : t);
+  const scholars = merged_points.filter(p => theoryNorm(p.theory) === theory);
+  const currentScholar = scholars[scholarIndex] ?? scholars[0];
+  const points = currentScholar ? currentScholar.features.filter((f: any) => f.geometry.type === 'Point') : [];
+  const routePath = points.map((f: any) => toLatLng(f.geometry.coordinates));
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (map && scriptLoaded) drawPolylines(map);
-  }, [scriptLoaded, drawPolylines]);
+    setScholarIndex(0);
+  }, [theory]);
 
-  // マーカー作成ロジック（onLoad と theory 変更の両方から呼ぶ）
-  const createMarkers = useCallback((map: google.maps.Map) => {
-    if (typeof google === 'undefined') return;
+  const drawRouteAndMarkers = useCallback((map: google.maps.Map) => {
+    if (typeof google === 'undefined' || !currentScholar) return;
     const g = google.maps;
-    const currentTheory = theoryRef.current;
-    const order = currentTheory === 'Kyushu'
-      ? ['帯方郡', '狗邪韓国', '対馬国', '壱岐国', '末盧国', '伊都国', '奴国', '伊都国', '不弥国', '投馬国(九州説)', '邪馬台国(九州説)']
-      : ['帯方郡', '狗邪韓国', '対馬国', '壱岐国', '末盧国', '伊都国', '奴国', '伊都国', '不弥国', '投馬国(畿内説)', '邪馬台国(畿内説)'];
-    const points = order
-      .map((name: string) => routeData.features.find((f: any) => f.geometry.type === 'Point' && f.properties.name === name))
-      .filter(Boolean);
 
-    setSelected(null);
+    if (routePolylineRef.current) {
+      routePolylineRef.current.setMap(null);
+      routePolylineRef.current = null;
+    }
     markersRef.current.forEach(m => m.setMap(null));
     markersRef.current = [];
     labelOverlaysRef.current.forEach(o => o.setMap(null));
     labelOverlaysRef.current = [];
     infoWindowRef.current?.close();
+
+    const isKyushu = theoryNorm(currentScholar.theory) === 'Kyushu';
+    const routeColor = isKyushu ? '#d95f06' : '#1b9e77';
+
+    if (routePath.length > 1) {
+      routePolylineRef.current = new g.Polyline({
+        path: routePath,
+        strokeColor: routeColor,
+        strokeOpacity: 1,
+        strokeWeight: 5,
+        geodesic: true,
+        map,
+      });
+    }
 
     if (!infoWindowRef.current) {
       infoWindowRef.current = new g.InfoWindow();
@@ -172,10 +200,11 @@ const JourneySection: React.FC = () => {
     const infoWindow = infoWindowRef.current;
 
     points.forEach((f: any) => {
-      const pos = toLatLng(f.geometry.coordinates as [number, number]);
-      const isTheory = f.properties.theory === 'Kyushu' || f.properties.theory === 'Kinai';
+      const pos = toLatLng(f.geometry.coordinates);
+      const isTheoryPoint = f.properties.theory === 'Kyushu' || f.properties.theory === 'Kinai';
       const fillColor = f.properties.theory === 'Kyushu' ? '#d95f06' : f.properties.theory === 'Kinai' ? '#1b9e77' : '#666';
-      const labelColor = f.properties.theory === 'Kyushu' ? '#d95f06' : f.properties.theory === 'Kinai' ? '#1b9e77' : '#444';
+      const labelColor = fillColor === '#666' ? '#444' : fillColor;
+
       const labelOverlay = createLabelOverlay(pos, f.properties.name, labelColor);
       labelOverlay.setMap(map);
       labelOverlaysRef.current.push(labelOverlay);
@@ -184,7 +213,7 @@ const JourneySection: React.FC = () => {
         map,
         position: pos,
         icon: {
-          path: isTheory ? g.SymbolPath.BACKWARD_CLOSED_ARROW : g.SymbolPath.CIRCLE,
+          path: isTheoryPoint ? g.SymbolPath.BACKWARD_CLOSED_ARROW : g.SymbolPath.CIRCLE,
           scale: 7,
           fillColor,
           fillOpacity: 1,
@@ -204,86 +233,121 @@ const JourneySection: React.FC = () => {
       });
       markersRef.current.push(marker);
     });
-  }, []);
+  }, [currentScholar, routePath, points, theory]);
 
-  // 初回: 地図 onLoad 内で遅延してマーカー作成（useEffect より確実に表示される）
-  // 説切り替え: theory 変更でマーカー再作成
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
-    const map = mapRef.current;
-    createMarkers(map);
+    drawRouteAndMarkers(mapRef.current);
     return () => {
+      if (routePolylineRef.current) {
+        routePolylineRef.current.setMap(null);
+        routePolylineRef.current = null;
+      }
       markersRef.current.forEach(m => m.setMap(null));
       markersRef.current = [];
       labelOverlaysRef.current.forEach(o => o.setMap(null));
       labelOverlaysRef.current = [];
       infoWindowRef.current?.close();
     };
-  }, [mapReady, theory, createMarkers]);
+  }, [mapReady, scholarIndex, theory, drawRouteAndMarkers]);
 
   return (
     <div className="max-w-5xl mx-auto">
       <h2 className="text-3xl font-bold text-[#8A6F60] mb-4 text-center">行程の謎：『魏志倭人伝』を地図で読む</h2>
       <p className="text-lg leading-relaxed mb-6 text-center max-w-3xl mx-auto">
-        『魏志倭人伝』には、朝鮮半島の帯方郡から邪馬台国への道のりが記されています。しかし、その記述は曖昧で、特に距離の単位「里」の解釈（短里説 vs 長里説）や方角の記述が、九州説と畿内説の大きな分岐点となっています。下のボタンで説を切り替え、それぞれのルートがどのように描かれるかを確認してみましょう。
+        『魏志倭人伝』には、朝鮮半島の帯方郡から邪馬台国への道のりが記されています。下のタブで説・学者を選び、それぞれのルートを地図で確認できます。
       </p>
-      <div className="flex justify-center mb-6">
+
+      <div className="flex justify-center mb-4">
         <div className="inline-flex rounded-md shadow-sm" role="group">
-          <button type="button" onClick={() => setTheory('Kyushu')} className={`theory-toggle px-6 py-3 text-sm font-medium bg-white border border-gray-200 rounded-l-lg hover:bg-gray-100 ${theory === 'Kyushu' ? 'active' : ''}`}>
+          <button
+            type="button"
+            onClick={() => setTheory('Kyushu')}
+            className={`px-6 py-3 text-sm font-medium bg-white border border-gray-200 rounded-l-lg hover:bg-gray-100 ${theory === 'Kyushu' ? 'bg-[#d95f06]/10 border-[#d95f06] text-[#d95f06]' : ''}`}
+          >
             九州説ルート
           </button>
-          <button type="button" onClick={() => setTheory('Kinai')} className={`theory-toggle px-6 py-3 text-sm font-medium bg-white border border-gray-200 rounded-r-lg hover:bg-gray-100 ${theory === 'Kinai' ? 'active' : ''}`}>
+          <button
+            type="button"
+            onClick={() => setTheory('Kinai')}
+            className={`px-6 py-3 text-sm font-medium bg-white border border-gray-200 rounded-r-lg hover:bg-gray-100 ${theory === 'Kinai' ? 'bg-[#1b9e77]/10 border-[#1b9e77] text-[#1b9e77]' : ''}`}
+          >
             畿内説ルート
           </button>
         </div>
       </div>
-      <div className="bg-white/50 p-4 rounded-xl shadow-sm">
-        <LoadScript
-          googleMapsApiKey={import.meta.env['VITE_GOOGLE_MAPS_API_KEY']}
-          language="ja"
-          onLoad={() => setScriptLoaded(true)}
-        >
-          <GoogleMap
-            mapContainerStyle={mapContainerStyle}
-            center={center}
-            zoom={6}
-            onLoad={(map) => {
-              mapRef.current = map;
-              // 初回表示でマーカーが描画されるよう、地図描画後に遅延して実行
-              setTimeout(() => {
-                drawPolylines(map);
-                createMarkers(map);
-                setMapReady(true);
-              }, 150);
-            }}
-            onUnmount={() => {
-              mapRef.current = null;
-              setMapReady(false);
-              markersRef.current.forEach(m => m.setMap(null));
-              markersRef.current = [];
-              labelOverlaysRef.current.forEach(o => o.setMap(null));
-              labelOverlaysRef.current = [];
-              infoWindowRef.current?.close();
-              if (commonPolylineRef.current) {
-                commonPolylineRef.current.setMap(null);
-                commonPolylineRef.current = null;
-              }
-              if (theoryPolylineRef.current) {
-                theoryPolylineRef.current.setMap(null);
-                theoryPolylineRef.current = null;
-              }
-            }}
-            options={{
-              streetViewControl: false,
-              mapTypeControl: false,
-              fullscreenControl: false,
-              gestureHandling: 'greedy',
-              mapTypeId: 'roadmap',
-            }}
+
+      {scholars.length > 0 && (
+        <div className="flex justify-center flex-wrap gap-2 mb-4">
+          {scholars.map((s, i) => (
+            <button
+              key={`${s.auther_name}-${i}`}
+              type="button"
+              onClick={() => setScholarIndex(i)}
+              className={`px-4 py-2 text-sm font-medium rounded-lg border transition ${scholarIndex === i ? 'bg-[#8A6F60]/20 border-[#8A6F60] text-[#8A6F60]' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
+            >
+              {s.auther_name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="bg-white/50 p-4 rounded-xl shadow-sm flex gap-4 flex-col md:flex-row">
+        <div className="flex-1 min-w-0" style={{ height: '60vh', minHeight: '400px' }}>
+          <LoadScript
+            googleMapsApiKey={import.meta.env['VITE_GOOGLE_MAPS_API_KEY']}
+            language="ja"
+            onLoad={() => setScriptLoaded(true)}
           >
-            {/* マーカーは useEffect 内でネイティブ google.maps.Marker として描画（デフォルトピンが出ないように） */}
-          </GoogleMap>
-        </LoadScript>
+            <GoogleMap
+              mapContainerStyle={mapContainerStyle}
+              center={center}
+              zoom={6}
+              onLoad={(map) => {
+                mapRef.current = map;
+                setTimeout(() => {
+                  drawRouteAndMarkers(map);
+                  setMapReady(true);
+                }, 150);
+              }}
+              onUnmount={() => {
+                mapRef.current = null;
+                setMapReady(false);
+                if (routePolylineRef.current) {
+                  routePolylineRef.current.setMap(null);
+                  routePolylineRef.current = null;
+                }
+                markersRef.current.forEach(m => m.setMap(null));
+                markersRef.current = [];
+                labelOverlaysRef.current.forEach(o => o.setMap(null));
+                labelOverlaysRef.current = [];
+                infoWindowRef.current?.close();
+              }}
+              options={{
+                streetViewControl: false,
+                mapTypeControl: false,
+                fullscreenControl: false,
+                gestureHandling: 'greedy',
+                mapTypeId: 'roadmap',
+              }}
+            />
+          </LoadScript>
+        </div>
+        <div className="w-full md:w-72 flex-shrink-0 bg-white/80 rounded-lg p-4 border border-stone-100">
+          {currentScholar ? (
+            <>
+              <h3 className="font-bold text-[#8A6F60] mb-2">{currentScholar.article_title}</h3>
+              <p className="text-sm text-stone-600 mb-2">
+                <a href={currentScholar.article_url} target="_blank" rel="noopener noreferrer" className="text-[#8A6F60] hover:underline">
+                  {currentScholar.auther_name}
+                </a>
+              </p>
+              <p className="text-stone-700 text-sm leading-relaxed">{currentScholar.summary}</p>
+            </>
+          ) : (
+            <p className="text-stone-500 text-sm">説を選択すると概要が表示されます。</p>
+          )}
+        </div>
       </div>
     </div>
   );
