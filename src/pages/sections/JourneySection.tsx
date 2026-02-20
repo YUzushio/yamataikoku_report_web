@@ -93,6 +93,75 @@ const merged_points: MergedPoint[] = [
   }
 ];
 
+const minor_theory_points = [
+  {
+    'auther_name': 'Ryozou Kondo',
+    'article_url': 'https://ja.wikipedia.org/wiki/邪馬台国四国説',
+    'article_title': '邪馬台国阿波説',
+    'summary': '近藤良三らによって提唱された四国説。魏志倭人伝の「南至（南へ行く）」という記述を、瀬戸内海を東へ進む航路（当時は南と認識されていた可能性）と解釈し、徳島県（阿波）に比定します。',
+    'theory': 'Shikoku',
+    features: [
+      { type: 'Feature', properties: { name: '帯方郡', description: '行程の出発点。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [126.57, 37.97] } },
+      { type: 'Feature', properties: { name: '狗邪韓国', description: '朝鮮半島南部。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.04, 35.18] } },
+      { type: 'Feature', properties: { name: '対馬国', description: '対馬。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.35, 34.40] } },
+      { type: 'Feature', properties: { name: '壱岐国', description: '壱岐島。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.70, 33.78] } },
+      { type: 'Feature', properties: { name: '末盧国', description: '佐賀県唐津市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [129.97, 33.45] } },
+      { type: 'Feature', properties: { name: '伊都国', description: '福岡県糸島市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
+      { type: 'Feature', properties: { name: '奴国', description: '福岡市。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.40, 33.59] } },
+      { type: 'Feature', properties: { name: '不弥国', description: '福岡県。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.47, 33.53] } },
+      { type: 'Feature', properties: { name: '投馬国', description: '四国説。香川県（讃岐）付近。', type: 'point', theory: 'Shikoku' }, geometry: { type: 'Point', coordinates: [134.04, 34.34] } },
+      { type: 'Feature', properties: { name: '邪馬台国', description: '四国説。徳島県吉野川流域（阿波）付近。', type: 'point', theory: 'Shikoku' }, geometry: { type: 'Point', coordinates: [134.45, 34.05] } },
+    ]
+  },
+  {
+    'auther_name': 'Hyuga-Usa Proponents',
+    'article_url': 'https://ja.wikipedia.org/wiki/邪馬台国九州説',
+    'article_title': '東部九州（宮崎・大分）説',
+    'summary': '邪馬台国を日向（宮崎県）または宇佐（大分県）とする説。記紀神話の天孫降臨の地との関連性を重視します。',
+    'theory': 'East-Kyushu',
+    features: [
+      { type: 'Feature', properties: { name: '伊都国', description: '共通比定地。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
+      { type: 'Feature', properties: { name: '投馬国', description: '東部九州説。大分県宇佐付近。', type: 'point', theory: 'East-Kyushu' }, geometry: { type: 'Point', coordinates: [131.35, 33.53] } },
+      { type: 'Feature', properties: { name: '邪馬台国', description: '東部九州説。宮崎県西都市（西都原古墳群付近）。', type: 'point', theory: 'East-Kyushu' }, geometry: { type: 'Point', coordinates: [131.41, 32.11] } },
+    ]
+  },
+  {
+    'auther_name': 'Hokuriku Theory group',
+    'article_url': 'https://ja.wikipedia.org/wiki/邪馬台国',
+    'article_title': '北陸（越前）説',
+    'summary': '不弥国からさらに日本海側を東進したとする説。福井県の平野部を邪馬台国に比定します。',
+    'theory': 'Hokuriku',
+    features: [
+      { type: 'Feature', properties: { name: '伊都国', description: '共通比定地。', type: 'point', theory: 'Common' }, geometry: { type: 'Point', coordinates: [130.22, 33.55] } },
+      { type: 'Feature', properties: { name: '投馬国', description: '北陸説。出雲（島根県）付近。', type: 'point', theory: 'Hokuriku' }, geometry: { type: 'Point', coordinates: [133.05, 35.47] } },
+      { type: 'Feature', properties: { name: '邪馬台国', description: '北陸説。福井県（越前・九頭竜川流域）付近。', type: 'point', theory: 'Hokuriku' }, geometry: { type: 'Point', coordinates: [136.22, 36.06] } },
+    ]
+  }
+];
+
+// 伊都国までの共通地点（merged_points の Common を流用）
+const commonPointsUpToIto = (() => {
+  const feats = merged_points[0]?.features?.filter((f: any) => f.geometry?.type === 'Point') ?? [];
+  const idx = feats.findIndex((f: any) => f.properties?.name === '伊都国');
+  return idx >= 0 ? feats.slice(0, idx + 1) : feats;
+})();
+
+const THEORY_TABS: { id: string; label: string }[] = [
+  { id: 'Kyushu', label: '九州説' },
+  { id: 'Kinai', label: '畿内説' },
+  { id: 'Shikoku', label: '四国説' },
+  { id: 'East-Kyushu', label: '東部九州説' },
+  { id: 'Hokuriku', label: '北陸説' },
+];
+
+const THEORY_COLORS: Record<string, string> = {
+  Kyushu: '#d95f06',
+  Kinai: '#1b9e77',
+  Shikoku: '#9467bd',
+  'East-Kyushu': '#8dd3c7',
+  Hokuriku: '#b15928',
+};
+
 const mapContainerStyle = {
   width: '100%',
   height: '60vh',
@@ -144,7 +213,7 @@ function createLabelOverlay(position: google.maps.LatLngLiteral, text: string, c
 const toLatLng = (coords: [number, number]) => ({ lat: coords[1], lng: coords[0] });
 
 const JourneySection: React.FC = () => {
-  const [theory, setTheory] = useState<'Kyushu' | 'Kinai'>('Kyushu');
+  const [theory, setTheory] = useState<string>('Kyushu');
   const [scholarIndex, setScholarIndex] = useState(0);
   const [selected, setSelected] = useState<any>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
@@ -156,9 +225,20 @@ const JourneySection: React.FC = () => {
   const infoWindowRef = useRef<google.maps.InfoWindow | null>(null);
 
   const theoryNorm = (t: string) => (t === 'kinai' ? 'Kinai' : t);
-  const scholars = merged_points.filter(p => theoryNorm(p.theory) === theory);
+  const allEntries = [...merged_points, ...minor_theory_points] as MergedPoint[];
+  const scholars = allEntries.filter(p => theoryNorm(p.theory) === theory);
   const currentScholar = scholars[scholarIndex] ?? scholars[0];
-  const points = currentScholar ? currentScholar.features.filter((f: any) => f.geometry.type === 'Point') : [];
+
+  // 伊都国まで Common を流用: 先頭が帯方郡でなければ共通地点を前に付ける
+  const points = (() => {
+    if (!currentScholar) return [];
+    const raw = currentScholar.features.filter((f: any) => f.geometry?.type === 'Point');
+    if (raw.length === 0) return [];
+    const firstName = raw[0]?.properties?.name;
+    if (firstName === '帯方郡') return raw;
+    if (firstName === '伊都国') return [...commonPointsUpToIto, ...raw.slice(1)];
+    return [...commonPointsUpToIto, ...raw];
+  })();
   const routePath = points.map((f: any) => toLatLng(f.geometry.coordinates));
 
   useEffect(() => {
@@ -179,8 +259,8 @@ const JourneySection: React.FC = () => {
     labelOverlaysRef.current = [];
     infoWindowRef.current?.close();
 
-    const isKyushu = theoryNorm(currentScholar.theory) === 'Kyushu';
-    const routeColor = isKyushu ? '#d95f06' : '#1b9e77';
+    const theoryId = theoryNorm(currentScholar.theory);
+    const routeColor = THEORY_COLORS[theoryId] ?? '#666';
 
     if (routePath.length > 1) {
       routePolylineRef.current = new g.Polyline({
@@ -201,8 +281,9 @@ const JourneySection: React.FC = () => {
 
     points.forEach((f: any) => {
       const pos = toLatLng(f.geometry.coordinates);
-      const isTheoryPoint = f.properties.theory === 'Kyushu' || f.properties.theory === 'Kinai';
-      const fillColor = f.properties.theory === 'Kyushu' ? '#d95f06' : f.properties.theory === 'Kinai' ? '#1b9e77' : '#666';
+      const t = f.properties.theory;
+      const isTheoryPoint = t && t !== 'Common';
+      const fillColor = t ? (THEORY_COLORS[theoryNorm(t)] ?? '#666') : '#666';
       const labelColor = fillColor === '#666' ? '#444' : fillColor;
 
       const labelOverlay = createLabelOverlay(pos, f.properties.name, labelColor);
@@ -258,23 +339,26 @@ const JourneySection: React.FC = () => {
         『魏志倭人伝』には、朝鮮半島の帯方郡から邪馬台国への道のりが記されています。下のタブで説・学者を選び、それぞれのルートを地図で確認できます。
       </p>
 
-      <div className="flex justify-center mb-4">
-        <div className="inline-flex rounded-md shadow-sm" role="group">
-          <button
-            type="button"
-            onClick={() => setTheory('Kyushu')}
-            className={`px-6 py-3 text-sm font-medium bg-white border border-gray-200 rounded-l-lg hover:bg-gray-100 ${theory === 'Kyushu' ? 'bg-[#d95f06]/10 border-[#d95f06] text-[#d95f06]' : ''}`}
-          >
-            九州説ルート
-          </button>
-          <button
-            type="button"
-            onClick={() => setTheory('Kinai')}
-            className={`px-6 py-3 text-sm font-medium bg-white border border-gray-200 rounded-r-lg hover:bg-gray-100 ${theory === 'Kinai' ? 'bg-[#1b9e77]/10 border-[#1b9e77] text-[#1b9e77]' : ''}`}
-          >
-            畿内説ルート
-          </button>
-        </div>
+      <div className="flex justify-center flex-wrap gap-2 mb-4">
+        {THEORY_TABS.map(({ id, label }) => {
+          const color = THEORY_COLORS[id] ?? '#666';
+          const active = theory === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTheory(id)}
+              className="px-4 py-2 text-sm font-medium rounded-lg border transition"
+              style={{
+                backgroundColor: active ? `${color}20` : 'white',
+                borderColor: active ? color : '#e5e7eb',
+                color: active ? color : '#374151',
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {scholars.length > 0 && (
