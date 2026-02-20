@@ -1,0 +1,13 @@
+services:
+  yamataikoku-web-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules  # コンテナ内 node_modules を保持（ホストで上書きしない）
+    container_name: yamataikoku-web-dev
+    environment:
+      - NODE_ENV=development

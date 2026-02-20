@@ -1,0 +1,11 @@
+# 開発用: Vite 開発サーバーを動かす
+FROM node:20-alpine
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+RUN npm install
+
+COPY . .
+EXPOSE 5173
+# --host で 0.0.0.0 にバインド（コンテナ外からアクセス可能に）
+CMD ["npx", "vite", "--host"]

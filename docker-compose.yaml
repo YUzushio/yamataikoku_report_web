@@ -1,0 +1,8 @@
+version: '3.8'
+services:
+  yamataikoku-web:
+    build: .
+    ports:
+      - "80:80"
+    container_name: yamataikoku-web
+    # 必要に応じてボリュームや環境変数を追加 
