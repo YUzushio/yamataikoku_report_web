@@ -2,7 +2,7 @@ import React from 'react';
 
 const IntroSection: React.FC = () => (
   <div className="max-w-4xl mx-auto bg-white/50 p-8 rounded-xl shadow-sm">
-    <h2 className="text-3xl font-bold text-[#8A6F60] mb-6 text-center">失われた王国、邪馬台国</h2>
+    <h2 className="text-3xl font-bold text-[#8A6F60] mb-6 text-center">ようこそ</h2>
     <p className="text-lg leading-relaxed mb-4">
       邪馬台国は、3世紀の日本列島に存在したとされる女王・卑弥呼が治める強大な国です。その存在は中国の歴史書『魏志倭人伝』によって記されていますが、その正確な場所は今なお特定されておらず、「九州」と「畿内」の二大有力説が対立し、日本史上最大のミステリーとして知られています。
     </p>
